@@ -16,12 +16,12 @@ This is an independent, unofficial project and is not affiliated with TP-Link.
 
 ## Requirements
 
-- Windows with PowerShell (the setup/start helpers are PowerShell)
+- Windows with PowerShell, or Linux/macOS with bash (see [Linux and macOS](#linux-and-macos))
 - Python 3.11+
 - Git
 - OpenSSL 3 with `s_client` PSK support
 - go2rtc
-- An EC71 bound to your TP-Link account
+- An EC71 or EC70 bound to your TP-Link account
 
 ## Setup
 
@@ -53,6 +53,22 @@ This is an independent, unofficial project and is not affiliated with TP-Link.
 
 On the first connection, the proxy provisions and caches the PSK. The NOC private key, PSKs, and proxy key are stored under `secrets/`, which is gitignored. Do not share that directory. Avoid repeatedly deleting the NOC cache because cloud certificate enrollment may be rate-limited.
 
+## Linux and macOS
+
+The Python scripts are not Windows-specific; only the `.ps1` helpers are. `setup.sh` does the same as `setup.ps1`:
+
+```sh
+./setup.sh
+```
+
+There is no `start.ps1` equivalent yet. Start one proxy per camera yourself, then add the streams from `go2rtc.example.yaml` to go2rtc and run it as usual:
+
+```sh
+export KASA_USERNAME='you@example.com' KASA_PASSWORD='...'
+KASA_CAMERA_HOST=192.0.2.10 KASA_PROXY_PORT=19444 KASA_PSK_FILE=camera1-psk.json \
+    .venv/bin/python kasa_proxy.py
+```
+
 ## Home Assistant
 
 Add **Settings → Devices & services → Add integration → Generic Camera** for each stream:
@@ -75,7 +91,7 @@ See [PROTOCOL.md](PROTOCOL.md) for the recovered flow and compatibility details.
 - RTSP carries media only; no pan/tilt controls are exposed.
 - Python's standard `ssl` module does not support TLS-PSK, so the proxy uses an OpenSSL `s_client` subprocess per media connection.
 - The upstream camera connection currently disables certificate verification, matching the legacy official-client behavior. The proxy binds to localhost by default.
-- This has been tested with EC71 firmware 2.4.3; other models/firmware may differ.
+- This has been tested with EC71 and EC70 on firmware 2.4.3; other models/firmware may differ.
 
 ## Upstream attribution
 
